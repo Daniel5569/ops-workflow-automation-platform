@@ -10,7 +10,7 @@
 
 A rule-based operations console that routes vendor approvals, customer escalations, and invoice exceptions through deterministic evaluation, human review gates, and a persistent audit trail.
 
-> **No AI model is used.** Every recommendation, score, and confidence value comes from fixed rules (thresholds and keyword checks) in `lib/workflow-engine.ts` and `worker/engine.py`. A few labels in the interface and in the audit log still say "AI recommendation" and "AI worker": they refer to these rules. All data is invented.
+> **No AI model is used.** Every recommendation, score, and confidence value comes from fixed rules (thresholds and keyword checks) in `lib/workflow-engine.ts` and `worker/engine.py`. All data is invented.
 
 ## Business Problem
 

@@ -52,7 +52,7 @@ export function RunDetailPanel({
         </ol>
       </section>
       <section className="detail-section recommendation">
-        <h3>AI recommendation</h3>
+        <h3>Rule-based recommendation</h3>
         <p>{run.recommendation.summary}</p>
         <ul>
           {run.recommendation.reasoning.map((reason) => (

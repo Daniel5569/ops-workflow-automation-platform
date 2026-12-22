@@ -292,7 +292,7 @@ export const initialAuditEvents: AuditEvent[] = initialRuns.flatMap((run, index)
     {
       id: `AUD-${run.id}-002`,
       timestamp: new Date(Date.UTC(2026, 5, 11, 9 + (index % 6), 20)).toISOString(),
-      actor: "AI simulation",
+      actor: "Rules engine",
       action: "generated recommendation",
       objectId: run.id,
       beforeStatus: "running",
