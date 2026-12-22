@@ -264,7 +264,7 @@ export const initialRuns: WorkflowRun[] = seedInputs.map((seed, index) => {
   return {
     ...run,
     status,
-    steps: buildSteps(seed.type, status),
+    steps: buildSteps(run.id, seed.type, status),
     owner:
       seed.type === "customer_escalation"
         ? run.recommendation.assignedTeam ?? run.owner

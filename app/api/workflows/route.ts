@@ -99,7 +99,7 @@ export async function POST(req: NextRequest) {
         dueTime: run.dueTime,
         inputData: run.input as object,
         steps: {
-          create: buildSteps(run.type, "running").map((s) => ({
+          create: buildSteps(run.id, run.type, "running").map((s) => ({
             id: s.id,
             label: s.label,
             status: s.status,

@@ -38,7 +38,8 @@ const workflowSteps: Record<WorkflowType, string[]> = {
   ]
 };
 
-export function buildSteps(type: WorkflowType, status: RunStatus): WorkflowStep[] {
+// Step ids are primary keys in the database, so they must be unique across runs, not only within one.
+export function buildSteps(runId: string, type: WorkflowType, status: RunStatus): WorkflowStep[] {
   return workflowSteps[type].map((label, index) => {
     const isReviewStep = index === workflowSteps[type].length - 1;
     const stepStatus =
@@ -59,7 +60,7 @@ export function buildSteps(type: WorkflowType, status: RunStatus): WorkflowStep[
             : "completed";
 
     return {
-      id: `${type}-step-${index + 1}`,
+      id: `${runId}-step-${index + 1}`,
       label,
       status: stepStatus,
       detail:
@@ -244,7 +245,7 @@ export function createWorkflowRun(
     createdAt: now,
     updatedAt: now,
     input,
-    steps: buildSteps(type, recommendation.confidence < 82 || priority === "high" || priority === "critical" ? "needs_review" : "running"),
+    steps: buildSteps(`RUN-${idNumber}`, type, recommendation.confidence < 82 || priority === "high" || priority === "critical" ? "needs_review" : "running"),
     recommendation
   };
 }
@@ -288,7 +289,7 @@ export function applyHumanReview(
     ...run,
     status: afterStatus,
     updatedAt: timestamp,
-    steps: buildSteps(run.type, afterStatus),
+    steps: buildSteps(run.id, run.type, afterStatus),
     recommendation: updatedRecommendation
   };
 
