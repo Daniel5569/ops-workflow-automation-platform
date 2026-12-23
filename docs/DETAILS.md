@@ -91,7 +91,7 @@ Visit **[https://ops-workflow-automation-platform.vercel.app](https://ops-workfl
 
 ### Option B — Docker (full stack locally)
 
-> **Not working at the moment.** The `gateway` and `migrate` images do not build: the `Dockerfile` copies a `public/` folder that is not in the repository, and `npm run build` runs the database migrations, which need a database during the image build. `postgres`, `redis` and `worker` do start with Docker. Use them with Option C.
+> CI builds the images, runs the migrations and the seed, and checks that the home page answers.
 
 ```bash
 git clone https://github.com/Daniel5569/ops-workflow-automation-platform

@@ -38,6 +38,6 @@ Next.js, TypeScript, Prisma, PostgreSQL, Redis Streams, Python and FastAPI.
 - The live demo has the web app, the database and the queue. The Python worker that evaluates new requests is in the Docker setup.
 - No login. Anyone who opens it can record a decision, and the reviewer's name is not verified.
 - If the worker stops in the middle of a request, that request is not picked up again automatically.
-- The Docker image of the web app does not build at the moment, so the commands above run the web app with Node.js.
+- The whole system can also run in Docker. CI builds it, loads the sample data and checks that the home page answers.
 
 More: [technical details](docs/DETAILS.md).
