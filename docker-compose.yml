@@ -45,9 +45,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: builder
     command: sh -c "npx prisma migrate deploy && npx prisma db seed"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/ops_workflow
+      DATABASE_URL_UNPOOLED: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/ops_workflow
     depends_on:
       postgres:
         condition: service_healthy
