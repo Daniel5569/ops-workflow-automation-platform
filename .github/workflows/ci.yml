@@ -77,6 +77,23 @@ jobs:
       - name: Check worker health endpoint
         run: curl -f http://localhost:8000/health
 
+      - name: Create the tables and the sample data
+        run: docker compose run --rm migrate
+        timeout-minutes: 8
+
+      - name: Build and start the web app
+        run: docker compose up -d --build gateway
+        timeout-minutes: 8
+
+      - name: Check that the web app answers
+        run: |
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:3000 -o /dev/null && echo "Web app ready" && exit 0
+            sleep 3
+          done
+          docker compose logs gateway
+          exit 1
+
       - name: Tear down
         if: always()
         run: docker compose down -v
