@@ -39,6 +39,8 @@ async function main() {
       },
     });
 
+    // Steps seeded with the old, shared ids would otherwise stay next to the new ones.
+    await prisma.workflowStep.deleteMany({ where: { workflowRunId: run.id } });
     await prisma.workflowStep.createMany({
       data: run.steps.map((step) => ({
         id: step.id,

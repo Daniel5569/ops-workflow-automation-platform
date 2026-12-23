@@ -8,15 +8,17 @@
 
 **[→ Live Demo](https://ops-workflow-automation-platform.vercel.app)** · **[→ GitHub](https://github.com/Daniel5569/ops-workflow-automation-platform)**
 
-An AI-assisted operations console that routes vendor approvals, customer escalations, and invoice exceptions through deterministic evaluation, human review gates, and a persistent audit trail.
+A rule-based operations console that routes vendor approvals, customer escalations, and invoice exceptions through deterministic evaluation, human review gates, and a persistent audit trail.
+
+> **No AI model is used.** Every recommendation, score, and confidence value comes from fixed rules (thresholds and keyword checks) in `lib/workflow-engine.ts` and `worker/engine.py`. All data is invented.
 
 ## Business Problem
 
 Ops decisions scattered across email, spreadsheets, and Slack go untracked and unaudited. A single missed vendor approval or undocumented escalation can delay a deal, trigger a compliance finding, or result in a duplicate payment.
 
-This platform centralises the queue, generates an AI recommendation for each workflow, requires a human review decision before any action is finalised, and writes every state transition to a persistent audit log — so nothing falls through the cracks and everything is traceable.
+This platform centralises the queue, computes a rule-based recommendation for each workflow, requires a human review decision before any action is finalised, and writes every state transition to a persistent audit log — so nothing falls through the cracks and everything is traceable.
 
-**Problem solved**: Ops work scattered across email, spreadsheets, and Slack means decisions go untracked, approvals get lost, and there is no repeatable process. This platform gives ops teams a structured queue with AI-generated recommendations, human-in-the-loop controls, and a full audit log — all in one place.
+**Problem solved**: Ops work scattered across email, spreadsheets, and Slack means decisions go untracked, approvals get lost, and there is no repeatable process. This platform gives ops teams a structured queue with rule-based recommendations, human-in-the-loop controls, and a full audit log — all in one place.
 
 ---
 
@@ -26,7 +28,7 @@ This platform centralises the queue, generates an AI recommendation for each wor
 
 The demo runs on Vercel (Next.js gateway) backed by Neon PostgreSQL and Upstash Redis. It loads 15 pre-seeded workflow runs across three types. You can:
 
-- Browse the queue, filter by status or type, and open any run for its AI recommendation and step timeline
+- Browse the queue, filter by status or type, and open any run for its rule-based recommendation and step timeline
 - Submit a review decision (approve / escalate / reject / request changes) — the action is written to PostgreSQL and appears in the audit log immediately
 - Create a new workflow from the template gallery and watch it enter the queue at `running` status
 
@@ -188,12 +190,12 @@ npm run test:coverage
 
 ## Portfolio context
 
-This repo is part of a portfolio of AI-focused architecture demos. The other repos in the set use the same gateway → queue → worker pattern: a Next.js TypeScript gateway writes to PostgreSQL and publishes to Redis Streams; a Python/FastAPI consumer group evaluates or enriches the payload and writes results back to PostgreSQL. This repo applies that pattern to an ops automation use case — human-in-the-loop workflow review with structured audit logging.
+This repo is part of a portfolio of architecture demos. The other repos in the set use the same gateway → queue → worker pattern: a Next.js TypeScript gateway writes to PostgreSQL and publishes to Redis Streams; a Python/FastAPI consumer group evaluates or enriches the payload and writes results back to PostgreSQL. This repo applies that pattern to an ops automation use case — human-in-the-loop workflow review with structured audit logging.
 ## Architecture Decisions FAQ
 
 **Q: Why split the gateway (Node.js/Next.js) from the worker (Python/FastAPI) instead of one service?**
 
-The gateway handles HTTP, authentication, React SSR, and database writes — tasks where the Node.js/Next.js ecosystem is mature and the deployment surface is well understood (Vercel or any Node host). The worker runs business logic that benefits from Python: rules engines, classification models, and integration with Python-native data libraries. Merging them would mean either running Python inside a Node process (fragile) or running Node inside a Python process (unnatural for SSR). The two-service split keeps each runtime doing what it is optimized for at the cost of one internal network hop.
+The gateway handles HTTP, React SSR, and database writes — tasks where the Node.js/Next.js ecosystem is mature and the deployment surface is well understood (Vercel or any Node host). The worker runs the rules engine. Python was chosen so that classification models or Python data libraries could be added later; none is used today. Merging them would mean either running Python inside a Node process (fragile) or running Node inside a Python process (unnatural for SSR). The two-service split keeps each runtime doing what it is optimized for at the cost of one internal network hop.
 
 **Q: What happens to an in-flight workflow run if the Python worker pod crashes?**
 
@@ -203,9 +205,9 @@ Redis Streams consumer groups track message acknowledgment. A message is not rem
 
 PostgreSQL-backed queues (pg-boss, SKIP LOCKED patterns) work well and reduce the dependency count. Redis Streams were chosen here because they make consumer group semantics — multiple workers, at-least-once delivery, pending-entries visibility, dead-letter routing — explicit in the data model rather than implemented in application code. The tradeoff is an extra infrastructure component; the benefit is that the queue state is inspectable with standard Redis tooling without writing custom SQL.
 
-**Q: Why human-in-the-loop review for AI recommendations instead of auto-applying high-confidence ones?**
+**Q: Why human-in-the-loop review instead of auto-applying high-confidence recommendations?**
 
-Auto-applying recommendations in an ops context means a model error becomes an ops incident without a human in the approval chain. The current design routes all recommendations through a review queue regardless of confidence score. A production deployment would add a configurable auto-approve threshold for low-risk action types — but the threshold and action-type allowlist are explicit policy decisions, not defaults. Starting with mandatory review and relaxing it intentionally is safer than starting with auto-apply and adding review after an incident.
+Auto-applying recommendations in an ops context means a wrong rule becomes an ops incident without a human in the approval chain. The current design routes all recommendations through a review queue regardless of confidence score. The score itself is a formula over the rule results, not a measured probability. A production deployment would add a configurable auto-approve threshold for low-risk action types — but the threshold and action-type allowlist are explicit policy decisions, not defaults. Starting with mandatory review and relaxing it intentionally is safer than starting with auto-apply and adding review after an incident.
 
 **Q: What kinds of ops workflows does this automate in practice?**
 

@@ -55,7 +55,7 @@ def update_run_with_recommendation(run_id: str, recommendation: dict[str, Any], 
                 """,
                 (
                     run_id,
-                    "AI worker",
+                    "Rules worker",
                     "generated recommendation",
                     "running",
                     "needs_review",
@@ -80,7 +80,7 @@ def mark_run_failed(run_id: str, reason: str) -> None:
                 INSERT INTO "AuditEvent" (id, "workflowRunId", actor, action, "beforeStatus", "afterStatus", note, "createdAt")
                 VALUES (gen_random_uuid()::text, %s, %s, %s, %s, %s, %s, NOW())
                 """,
-                (run_id, "AI worker", "evaluation failed", "running", "failed", reason),
+                (run_id, "Rules worker", "evaluation failed", "running", "failed", reason),
             )
 
 

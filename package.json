@@ -2,7 +2,7 @@
   "name": "ops-workflow-automation-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "AI-assisted operations workflow platform with queues, human review, exception handling, and audit logs.",
+  "description": "Operations workflow demo with fixed rules, queues, human review, exception handling, and audit logs.",
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && prisma migrate deploy && prisma db seed && next build",

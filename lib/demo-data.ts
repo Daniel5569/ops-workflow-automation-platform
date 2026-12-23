@@ -264,7 +264,7 @@ export const initialRuns: WorkflowRun[] = seedInputs.map((seed, index) => {
   return {
     ...run,
     status,
-    steps: buildSteps(seed.type, status),
+    steps: buildSteps(run.id, seed.type, status),
     owner:
       seed.type === "customer_escalation"
         ? run.recommendation.assignedTeam ?? run.owner
@@ -292,7 +292,7 @@ export const initialAuditEvents: AuditEvent[] = initialRuns.flatMap((run, index)
     {
       id: `AUD-${run.id}-002`,
       timestamp: new Date(Date.UTC(2026, 5, 11, 9 + (index % 6), 20)).toISOString(),
-      actor: "AI simulation",
+      actor: "Rules engine",
       action: "generated recommendation",
       objectId: run.id,
       beforeStatus: "running",
